@@ -14,20 +14,32 @@ struct OrdersListView: View {
         List {
             ForEach(viewModel.orders) { order in
                 HStack {
-                    VStack(alignment: .leading) {
-                        Text(order.coffeeType ?? "")
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(order.coffeeType ?? "Unknown")
                             .font(.headline)
-                        Text("Size: \(order.size ?? "") | Qty: \(order.quantity)")
+                        Text("Size: \(order.size ?? "N/A") | Qty: \(order.quantity)")
                             .font(.subheadline)
-                    }
-                    Spacer()
-                    Button("+") {
-                        viewModel.updateQuantity(order: order, newQuantity: order.quantity + 1)
-                    }
-                    Button("-") {
-                        if order.quantity > 1 {
-                            viewModel.updateQuantity(order: order, newQuantity: order.quantity - 1)
+                        if let date = order.date {
+                            Text(date.formatted(date: .abbreviated, time: .shortened))
+                                .font(.caption)
+                                .foregroundColor(.gray)
                         }
+                    }
+
+                    Spacer()
+
+                    HStack {
+                        Button("+") {
+                            viewModel.updateQuantity(order: order, newQuantity: order.quantity + 1)
+                        }
+                        .buttonStyle(BorderlessButtonStyle())
+
+                        Button("-") {
+                            if order.quantity > 1 {
+                                viewModel.updateQuantity(order: order, newQuantity: order.quantity - 1)
+                            }
+                        }
+                        .buttonStyle(BorderlessButtonStyle())
                     }
                 }
             }
@@ -36,6 +48,8 @@ struct OrdersListView: View {
             }
         }
         .navigationTitle("Orders")
-        .onAppear { viewModel.fetchOrders() }
+        .onAppear {
+            viewModel.fetchOrders()
+        }
     }
 }

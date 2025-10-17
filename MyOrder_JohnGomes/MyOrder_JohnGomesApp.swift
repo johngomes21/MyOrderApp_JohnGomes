@@ -11,7 +11,7 @@ import CoreData
 import SwiftUI
 
 @main
-struct MyOrder_JohnGomes: App {
+struct MyOrder_JohnGomesApp: App {
     @StateObject private var viewModel = CoffeeOrderViewModel()
 
     var body: some Scene {

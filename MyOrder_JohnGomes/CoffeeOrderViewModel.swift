@@ -7,21 +7,34 @@
 
 import Foundation
 import CoreData
+import Combine
 
 class CoffeeOrderViewModel: ObservableObject {
+    // MARK: - Published Orders Array
     @Published var orders: [CoffeeOrder] = []
-    private let context = PersistenceController.shared.container.viewContext
+    private let context: NSManagedObjectContext
 
+    // MARK: - Init
+    init() {
+        context = PersistenceController.shared.container.viewContext
+        fetchOrders()
+    }
+
+    // MARK: - Fetch Orders
     func fetchOrders() {
         let request: NSFetchRequest<CoffeeOrder> = CoffeeOrder.fetchRequest()
         request.sortDescriptors = [NSSortDescriptor(keyPath: \CoffeeOrder.date, ascending: false)]
         do {
-            orders = try context.fetch(request)
+            let result = try context.fetch(request)
+            DispatchQueue.main.async {
+                self.orders = result
+            }
         } catch {
-            print("Error fetching orders: \(error)")
+            print("❌ Error fetching orders: \(error)")
         }
     }
 
+    // MARK: - Add New Order
     func addOrder(type: String, size: String, quantity: Int16) {
         let newOrder = CoffeeOrder(context: context)
         newOrder.id = UUID()
@@ -29,25 +42,44 @@ class CoffeeOrderViewModel: ObservableObject {
         newOrder.size = size
         newOrder.quantity = quantity
         newOrder.date = Date()
-        save()
+
+        saveContextAndRefresh()
     }
 
+    // MARK: - Update Quantity
     func updateQuantity(order: CoffeeOrder, newQuantity: Int16) {
         order.quantity = newQuantity
-        save()
+        saveContextAndRefresh()
     }
 
+    // MARK: - Delete Single Order
     func deleteOrder(order: CoffeeOrder) {
         context.delete(order)
-        save()
+        saveContextAndRefresh()
     }
 
-    private func save() {
+    // MARK: - Delete All Orders
+    func deleteAllOrders() {
+        let fetchRequest: NSFetchRequest<NSFetchRequestResult> = CoffeeOrder.fetchRequest()
+        let deleteRequest = NSBatchDeleteRequest(fetchRequest: fetchRequest)
+
+        do {
+            try context.execute(deleteRequest)
+            try context.save()
+            fetchOrders()
+            print("✅ All orders deleted successfully")
+        } catch {
+            print("❌ Error deleting all orders: \(error)")
+        }
+    }
+
+    // MARK: - Save Context and Refresh
+    private func saveContextAndRefresh() {
         do {
             try context.save()
             fetchOrders()
         } catch {
-            print("Error saving order: \(error)")
+            print("❌ Error saving context: \(error)")
         }
     }
 }
