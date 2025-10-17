@@ -8,14 +8,16 @@
 import SwiftUI
 import CoreData
 
+import SwiftUI
+
 @main
-struct MyOrder_JohnGomesApp: App {
-    let persistenceController = PersistenceController.shared
+struct MyOrder_JohnGomes: App {
+    @StateObject private var viewModel = CoffeeOrderViewModel()
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .environment(\.managedObjectContext, persistenceController.container.viewContext)
+            OrderView()
+                .environmentObject(viewModel)
         }
     }
 }
